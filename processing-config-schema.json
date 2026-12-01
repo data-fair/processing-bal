@@ -1,0 +1,116 @@
+{
+  "$id": "https://github.com/data-fair/processing-bal/processing-config",
+  "type": "object",
+  "title": "ProcessingConfig",
+  "layout": "tabs",
+  "required": ["dataset", "environment", "token"],
+  "allOf": [
+    {
+      "title": "Source dataset",
+      "x-i18n-title": { "fr": "Jeu de données source" },
+      "properties": {
+        "dataset": {
+          "type": "object",
+          "title": "Source dataset",
+          "x-i18n-title": { "fr": "Jeu de données source" },
+          "description": "Dataset holding the BALs: one row per address, with a commune code column. The processing groups the rows by commune and deposits one BAL per commune.",
+          "x-i18n-description": {
+            "fr": "Jeu de données contenant les BAL : une ligne par adresse, avec une colonne de code commune. Le traitement regroupe les lignes par commune et dépose une BAL par commune."
+          },
+          "layout": {
+            "getItems": {
+              "url": "${context.dataFairUrl}/api/v1/datasets?select=id,title&size=50&${context.ownerFilter}&raw=true",
+              "qSearchParam": "q",
+              "itemsResults": "data.results",
+              "itemTitle": "item.title",
+              "itemKey": "item.id"
+            }
+          },
+          "properties": {
+            "id": { "type": "string", "title": "Identifier" },
+            "title": { "type": "string", "title": "Title" }
+          },
+          "required": ["id"]
+        },
+        "communeColumn": {
+          "type": "string",
+          "title": "Commune code column",
+          "x-i18n-title": { "fr": "Colonne du code commune" },
+          "description": "Optional. Source column holding the INSEE commune code. When empty, the processing uses the column carrying the `codeCommune` concept, then the usual BAL/BAN names (`commune_insee`, `code_insee`, ...).",
+          "x-i18n-description": {
+            "fr": "Optionnel. Colonne source contenant le code INSEE de la commune. Si vide, le traitement utilise la colonne portant le concept `codeCommune`, puis les noms BAL/BAN usuels (`commune_insee`, `code_insee`, ...)."
+          }
+        },
+        "toponymeColumn": {
+          "type": "string",
+          "title": "Street name column",
+          "x-i18n-title": { "fr": "Colonne du nom de voie" },
+          "description": "Optional. Source column holding the street or lieudit name. When empty, the processing uses `toponyme`, `voie_nom`, `nom_voie`, ... or the column carrying the `streetAddress` concept.",
+          "x-i18n-description": {
+            "fr": "Optionnel. Colonne source contenant le nom de la voie ou du lieudit. Si vide, le traitement utilise `toponyme`, `voie_nom`, `nom_voie`, ... ou la colonne portant le concept `streetAddress`."
+          }
+        }
+      }
+    },
+    {
+      "title": "BAN deposit",
+      "x-i18n-title": { "fr": "Dépôt dans la BAN" },
+      "properties": {
+        "environment": {
+          "type": "string",
+          "title": "Environment",
+          "x-i18n-title": { "fr": "Environnement" },
+          "description": "Use the demo environment to test with a demo token. Production deposits are published in the national BAN.",
+          "x-i18n-description": {
+            "fr": "Utilisez l'environnement de démo pour tester avec un jeton de démo. Les dépôts de production sont publiés dans la BAN nationale."
+          },
+          "enum": ["production", "demo"],
+          "default": "production"
+        },
+        "token": {
+          "type": "string",
+          "title": "BAN API token",
+          "x-i18n-title": { "fr": "Jeton de l'API Dépôt BAN" },
+          "description": "Client token issued by adresse.data.gouv.fr. It is stored in the secrets store and never displayed again.",
+          "x-i18n-description": {
+            "fr": "Jeton client délivré par adresse.data.gouv.fr. Il est stocké dans le gestionnaire de secrets et n'est plus affiché."
+          },
+          "layout": {
+            "props": {
+              "type": "password",
+              "autocomplete": "suppress"
+            }
+          }
+        },
+        "publish": {
+          "type": "boolean",
+          "title": "Publish the revisions",
+          "x-i18n-title": { "fr": "Publier les révisions" },
+          "default": false,
+          "description": "If unchecked, each BAL is deposited and validated, but the revision stays pending and is not published in the BAN. Enable it once the test runs are satisfactory.",
+          "x-i18n-description": {
+            "fr": "Si décoché, chaque BAL est déposée et validée, mais la révision reste en attente et n'est pas publiée dans la BAN. Activez l'option une fois les exécutions de test satisfaisantes."
+          }
+        },
+        "contactName": {
+          "type": "string",
+          "title": "Contact name",
+          "x-i18n-title": { "fr": "Nom du contact" },
+          "description": "Optional. Recorded in each revision context so the BAN team can identify the deposit author.",
+          "x-i18n-description": {
+            "fr": "Optionnel. Enregistré dans le contexte de chaque révision pour que l'équipe BAN identifie l'auteur du dépôt."
+          }
+        },
+        "contactOrganisation": {
+          "type": "string",
+          "title": "Contact organisation",
+          "x-i18n-title": { "fr": "Organisation du contact" },
+          "description": "Optional. Recorded in each revision context, for example the commune or the EPCI name.",
+          "x-i18n-description": {
+            "fr": "Optionnel. Enregistré dans le contexte de chaque révision, par exemple le nom de la commune ou de l'EPCI."
+          }
+        }
+      }
+    }
+  ]
+}
